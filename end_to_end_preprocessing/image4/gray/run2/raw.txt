@@ -1,0 +1,32 @@
+```mql5
+struct SymbolInformation {
+  string SymbolName;
+  datetime LastMainTFUpdate;
+  datetime LastOPOTFUpdate;
+  int UpdateCounter;
+  bool CanBuy;
+  bool CanSell;
+  datetime CurrentBarTime;
+  datetime PreviousBarTime;
+  double ClosePrice;
+  bool GridOpened;
+  bool OPOTriggered;
+  double SmartDistanceMultip;
+  double BBWidth;
+  int LastBarIndex;
+  int CurrentBarIndex;
+  PatternValue PatternValue;
+  double PatternPrice;
+  bool PatternSearchActive;
+  bool TradingAllowedToday;
+  bool PreviousDayTrading;
+  int LastDayOfWeek;
+  double MaxGridLotMultiple;
+  double LastBuyAvgPrice;
+  double LastSellAvgPrice;
+  double LastBuyTP;
+  double LastSellTP;
+  datetime LastBuyGridTime;
+  datetime LastSellGridTime;
+};
+```

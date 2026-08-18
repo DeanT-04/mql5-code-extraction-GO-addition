@@ -1,0 +1,27 @@
+enum LotSizeingEnum {
+    LowRiskPreset = 5,
+    MidRiskPreset = 4,
+    HighRiskPreset = 3,
+    ExtremeRiskPreset = 7,
+    LotsEquity = 2,
+    LotsBalance = 1,
+    LotsDepositLoad = 6,
+    FixedLots = 0
+};
+
+enum AllowBuySellEnum {
+    AllowSell2 = 2,
+    AllowBuy1 = 1,
+    AllowBuySell = 0
+};
+
+enum eMaxDrawdownAction {
+    IgnoreNewUntilRestart,
+    IgnoreNewSignals = 2,
+    CloseStopTradingUntil,
+    CloseStopTradingFor24h
+};
+
+enum eDrawdownCalculation {
+    IsStrategy = 1,
+    TheAccount = 0

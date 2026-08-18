@@ -1,0 +1,6 @@
+image=image 2.png
+scale=2
+preprocess=threshold
+run=2
+exit=0
+elapsed_seconds=12

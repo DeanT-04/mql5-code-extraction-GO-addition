@@ -1,0 +1,10 @@
+WakaWaka by MrCapFree.mqs *
+
+www.youtube.com – to exit full screen, press Esc
+
+#property copyright "Mr CapFree"
+#property link "https://www.MrCapFree.com"
+#property version "1.00"
+
+int OnInit() {
+    return(INIT_SUCCEDED);

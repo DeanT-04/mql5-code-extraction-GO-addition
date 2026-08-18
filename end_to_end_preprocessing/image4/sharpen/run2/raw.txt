@@ -1,0 +1,31 @@
+```struct SymbolInformation {
+    string SymbolName;
+    date time LastMainTUpdate;
+    date time LastOPOTFUpdate;
+    int UpdateCounter;
+    bool CanBuy;
+    bool CanSell;
+    date time CurrentBarTime;
+    date time PreviousBarTime;
+    double ClosePrice;
+    bool GridOpened;
+    bool OPTRigged;
+    double SmartDistanceMulti;
+    double BBWidth;
+    int LastBarIndex;
+    int CurrentBarIndex;
+    double PatternValue;
+    double PatternPrice;
+    bool PatternSearchActive;
+    bool TradingAllowedToday;
+    bool PreviousDayTrading;
+    int LastDayOfWeek;
+    double MaxGridLotMultiplie;
+    double LastBuyAvgPrice;
+    double LastSellAvgPrice;
+    double LastBUYTP;
+    double LastSellTP;
+    date time LastBuyGridTime;
+    date time LastSellGridTime;
+};
+```

@@ -1,0 +1,16 @@
+//+
+Wakawaka by MrCapFree.mq5 *
+www.youtube.com – to exit full screen, press Esc
+
+2/
+3/
+4/
+5/
+
+#property copyright "Mr CapFree"
+#property link "https://www.MrCapFree.com"
+#property version "1.00"
+
+int OnInit() {
+    return(INIT_SUCCESED);
+}

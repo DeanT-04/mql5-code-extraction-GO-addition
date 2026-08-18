@@ -1,0 +1,32 @@
+```wakaWaka by MrCapFree.mq5 *
+struct SymbolInformation {
+    string SymbolName;
+    datetime LastMainTFUpdate;
+    datetime LastOPOTFUpdate;
+    int UpdateCounter;
+    bool CanBuy;
+    bool CanSell;
+    datetime CurrentBarTime;
+    datetime PreviousBarTime;
+    double ClosePrice;
+    bool GridOpened;
+    bool OPTriggered;
+    double SmartDistanceMulti;
+    BBWidth;
+    LastBarIndex;
+    int CurrentBarIndex;
+    PatternValue;
+    PatternPrice;
+    PatternSearchActive;
+    TradingAllowedToday;
+    LastMainPrice;
+    LastMainPriceMulti;
+    MaxGridLotMultiplier;
+    double LastBuyAvgPrice;
+    double LastSellAvgPrice;
+    double LastBuyTP;
+    double LastSellTP;
+    datetime LastBuyGridTime;
+    datetime LastSellGridTime;
+};
+```

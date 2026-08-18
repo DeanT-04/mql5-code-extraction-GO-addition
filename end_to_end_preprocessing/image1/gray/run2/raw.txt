@@ -1,0 +1,8 @@
+www.youtube.com – to exit full screen, press Esc
+
+Wakawaka by MrCapFree.mq5
+Mr CapFree
+https://www.MrCapFree.com
+
+int OnInit() {
+    return(INIT_SUCCEEDED);

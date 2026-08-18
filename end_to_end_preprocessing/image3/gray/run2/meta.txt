@@ -1,0 +1,6 @@
+image=image 3.png
+scale=2
+preprocess=gray
+run=2
+exit=0
+elapsed_seconds=11
