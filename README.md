@@ -1,6 +1,6 @@
 # mql5-code-extraction-GO-addition
 
-Minimal, secure, dependency-free Go tool that extracts `#property` and `#include` directives from MQL5 source files (indicators, EAs, scripts). Zero third-party dependencies — standard library only.
+Minimal, secure, dependency-free Go tool that extracts `#property` and `#include` directives from MQL5 source files (indicators, EAs, scripts). It can also transcribe a screenshot of MQL5 code via a local vision-language model and run the same deterministic parser over the result. Zero third-party dependencies — standard library only.
 
 ## Quick start
 
@@ -33,11 +33,90 @@ include	local	MyHeader.mqh
 ├── cmd/
 │   └── extract/           # CLI entry point (flags, exit codes, stdout/stderr)
 ├── internal/
-│   └── extract/           # pure parsing logic, no external deps
+│   ├── extract/           # pure parsing logic, no external deps
+│   └── vision/            # image → local vision model → MQL5 text (HTTP client)
 ├── .golangci.yml          # lint config (gosec + standard linters)
 ├── .gitignore
 └── AGENTS.md              # project conventions loaded into agent sessions
 ```
+
+## Image / Vision Extraction
+
+`extract` can also read an image (a screenshot of MQL5 source — an IDE window,
+terminal, documentation page, etc.), send it to a local vision-language model,
+and extract the same metadata from the transcription.
+
+```bash
+extract --image screenshot.png
+```
+
+The pipeline is:
+
+```
+image
+  → local vision model (transcription)
+  → MQL5 source text
+  → existing deterministic parser (internal/extract)
+  → #property / #include records
+```
+
+The model is only a **transcription engine**. It is told to reproduce the
+visible source code verbatim (indentation, casing, comments, directives) and
+never to explain, summarize, fix, or otherwise rewrite it. All metadata
+extraction is still performed by the deterministic Go parser in
+`internal/extract`, so the AI never decides what the metadata *means*.
+
+### Model server requirement
+
+Image mode requires an external, locally-running vision server. The tool does
+**not** download or install models, and it never will.
+
+* Runtime: [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`
+* Model: [MiniCPM-V 4.6](https://huggingface.co/openbmb/MiniCPM-V-4_6) in a
+  suitable GGUF quantization (with its `mmproj` multimodal projector)
+* Endpoint: the OpenAI-compatible `/v1/chat/completions` route (used by default)
+
+A typical start (run before extracting from images):
+
+```bash
+llama-server \
+  -m minicpm-v-4.6-Q4_K_M.gguf \
+  --mmproj mmproj-minicpm-v-4.6-f16.gguf \
+  --host 127.0.0.1 --port 8080
+```
+
+### Configuration
+
+Defaults are sensible; override with environment variables or CLI flags
+(flags win over environment). No machine-specific values are hard-coded.
+
+| Environment variable | CLI flag | Default |
+| --- | --- | --- |
+| `VISION_BASE_URL` | `--base-url` | `http://127.0.0.1:8080` |
+| `VISION_MODEL` | `--model` | `minicpm-v-4.6` |
+| `VISION_TIMEOUT` | `--timeout` | `5m` |
+| `VISION_MAX_IMAGE_BYTES` | `--max-image-mb` | `20971520` (20 MiB) |
+
+`--raw-out <file>` writes the model's complete, unmodified response to a file
+for debugging/audit. Image dimensions, format, and byte size are logged to
+stderr; the image is never resized or re-encoded, and nothing is silently
+downscaled.
+
+`--max-image-mb` is expressed in MiB while `VISION_MAX_IMAGE_BYTES` is in
+bytes; both set the same size limit.
+
+### Failure modes
+
+* missing/unreadable/unsupported image (PNG and JPEG are supported)
+* `llama-server` not running or unreachable
+* HTTP timeout (see `VISION_TIMEOUT`)
+* malformed or empty model response
+* a transcription containing `[UNCLEAR]` markers (reported as a warning;
+  extraction proceeds with what could be read)
+
+Each of these fails explicitly on stderr with a non-zero exit code rather than
+producing a quietly empty result. On a successful transcription, the raw model
+output can be saved with `--raw-out`.
 
 ## Testing
 
