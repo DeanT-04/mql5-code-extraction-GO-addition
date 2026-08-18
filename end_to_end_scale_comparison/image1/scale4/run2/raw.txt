@@ -1,0 +1,13 @@
+Wakawaka by MrCapFree.mq5 *
+
+1//+
+2//
+3//
+4//
+5//+
+6#property copyright "Mr CapFree"
+7#property link "https://www.MrCapFree.com"
+8#property version "1.00"
+
+int OnInit() {
+    return(INIT_SUCCEDED);

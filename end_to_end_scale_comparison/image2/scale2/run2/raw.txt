@@ -1,0 +1,25 @@
+WakaWaka by MrCapFree.mq5 *
+
+4 //|
+5 //+.....
+6 #property copyright "Mr CapFree"
+7 #property "link" "https://www.MrCapFree.com"
+8 #property version "1.00"
+9 #property strict
+10 #property description "Waka Waka B"
+
+#include <Trade\Trade.mqh>
+CTrade Trade;
+CPositionInfo posInfo;
+COrderInfo ordInfo;
+
+enum LotSizeingEnum {
+    LowRiskPreset = 5,
+    MidRiskPreset = 4,
+    HighRiskPreset = 3,
+    ExtremeRiskPreset = 7,
+    LotsEquity = 2,
+    LotsBalance = 1,
+    LotsDepositLoad = 6,
+    FixedLots = 0
+}

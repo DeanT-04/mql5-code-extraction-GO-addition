@@ -1,0 +1,6 @@
+property	copyright	"Mr CapFree"
+property	"https://www.mrcapfree"	
+property	version	"1.00"
+property	strip	
+property	description	"Waka Waka B"
+include	system	Trade\Trade.mqh

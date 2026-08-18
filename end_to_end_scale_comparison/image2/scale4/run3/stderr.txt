@@ -1,0 +1,3 @@
+image: png 1918x1075, 749169 bytes
+crop: x=331..734 y=39..651 (404x613) +16px x4 => 1744x2580 png
+extract: warning: stripped line numbers from the response

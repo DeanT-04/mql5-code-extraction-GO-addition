@@ -1,0 +1,23 @@
+4 //|
+5 //+.....
+6 #property copyright "Mr CapFree"
+7 #property link "https://www.Mr.CapFree.mq5"
+8 #property version "1.00"
+9 #property strict
+10 #property description "Waka Waka B"
+11 
+12 #include <Trade\Trade.mqh>
+13 CTrade Trade;
+14 CPositionInfo posInfo;
+15 COrderInfo ordInfo;
+16
+17 enum LotSizeingEnum {
+18 LowRiskPreset = 5,
+19 MidRiskPreset = 4,
+20 HighRiskPreset = 3,
+21 ExtremeRiskPreset = 7,
+22 LotsEquity = 2,
+23 LotsBalance = 1,
+24 LotsDepositLoad = 6,
+25 FixedLots = 0
+26}

@@ -1,0 +1,5 @@
+image=image 1.png
+scale=2
+run=2
+exit=0
+elapsed_seconds=5

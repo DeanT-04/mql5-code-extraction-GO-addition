@@ -1,0 +1,3 @@
+property	copyright	"Mr CapFree"
+property	link	"https://www.MrCapFree.com"
+property	version	"1.00"
