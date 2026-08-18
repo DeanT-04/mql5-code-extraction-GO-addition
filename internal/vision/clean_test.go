@@ -76,6 +76,31 @@ func TestCleanPreservesIndentation(t *testing.T) {
 	}
 }
 
+func TestCleanStripsLineNumbers(t *testing.T) {
+	const raw = "6 #property copyright \"Mr CapFree\"\n7 #property link \"https://x\"\n11#include <Trade/Trade.mqh>\n12 CTrade Trade;\n"
+	text, _, warnings := Clean(raw)
+	want := "#property copyright \"Mr CapFree\"\n#property link \"https://x\"\n#include <Trade/Trade.mqh>\nCTrade Trade;"
+	if text != want {
+		t.Errorf("Clean text = %q, want %q", text, want)
+	}
+	if !slices.Contains(warnings, "stripped line numbers from the response") {
+		t.Errorf("Clean warnings = %v, want line-number-stripped note", warnings)
+	}
+}
+
+func TestCleanLeavesBareNumbersAndIdentifiersAlone(t *testing.T) {
+	// None of these lines has a "digits + whitespace" prefix, so none should
+	// be mistaken for a gutter line number. (Clean trims the trailing newline.)
+	const src = "123\n1.5f\nint x2 = 5;"
+	text, _, warnings := Clean(src + "\n")
+	if text != src {
+		t.Errorf("Clean text = %q, want %q", text, src)
+	}
+	if len(warnings) != 0 {
+		t.Errorf("Clean warnings = %v, want none", warnings)
+	}
+}
+
 // fakeTranscriber lets tests drive the vision pipeline without a model server.
 type fakeTranscriber struct {
 	out string

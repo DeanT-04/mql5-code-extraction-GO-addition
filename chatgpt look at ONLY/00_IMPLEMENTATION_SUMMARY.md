@@ -63,3 +63,37 @@ helpers; the original `.mq5` behaviour and output format are unchanged.
 - Optional: expose `max_tokens`/context-size tuning if the server truncates
   long files.
 - Optional: multi-image or batch extraction.
+
+---
+
+# Phase 3 — Automatic source-region preprocessing
+
+## What was implemented
+
+A new stdlib-only `internal/preprocess` package that automatically locates the
+MQL5 editor region of a screenshot, crops it, and upscales it (default 2×)
+before the image reaches the vision model. It is wired into `cmd/extract`
+image mode behind flags (`--no-crop`, `--scale`, `--pad`, `--preprocess`,
+`--debug-crop`), with a safe fallback to the original image whenever detection
+fails. The vision client and the deterministic parser are unchanged.
+
+## What was NOT implemented / changed
+
+- No model replacement; MiniCPM-V 4.6 is still the transcription engine.
+- No changes to `internal/extract` (parser) or `internal/vision` (client).
+- No hard-coded rectangles for the four screenshots; detection is generic.
+- No third-party dependencies; the detector uses only `image/*` and math.
+
+## Current status
+
+- Detection validated on the four real screenshots (gutter found at x≈331 in
+  all four; code region captured without clipping).
+- Unit tests pass (`internal/preprocess` 92.7% coverage; `cmd/extract` 88.0%).
+- Real cropped-image model re-run recorded under `end_to_end_crop/` — see
+  `11_AUTOMATIC_PREPROCESSING.md`.
+
+## Remaining work
+
+- Judge whether crop+upscale materially improves transcription (see 11 §8–9).
+- If not, the bottleneck is model capacity/quantisation, not resolution; the
+  next step is a Q8_0/F16 (or larger model) re-test.

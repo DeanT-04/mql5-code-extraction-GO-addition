@@ -34,6 +34,7 @@ include	local	MyHeader.mqh
 │   └── extract/           # CLI entry point (flags, exit codes, stdout/stderr)
 ├── internal/
 │   ├── extract/           # pure parsing logic, no external deps
+│   ├── preprocess/        # automatic code-region detection + crop + upscale
 │   └── vision/            # image → local vision model → MQL5 text (HTTP client)
 ├── .golangci.yml          # lint config (gosec + standard linters)
 ├── .gitignore
@@ -54,11 +55,17 @@ The pipeline is:
 
 ```
 image
+  → automatic source-region detection + crop + upscale (internal/preprocess)
   → local vision model (transcription)
   → MQL5 source text
   → existing deterministic parser (internal/extract)
   → #property / #include records
 ```
+
+By default the tool **automatically locates the code region of the screenshot,
+crops it, and upscales it 2×** before sending it to the model — no manual
+rectangle drawing. See "Automatic preprocessing" below. The original-image path
+is preserved and can be selected with `--no-crop`.
 
 The model is only a **transcription engine**. It is told to reproduce the
 visible source code verbatim (indentation, casing, comments, directives) and
@@ -120,6 +127,48 @@ downscaled.
 `--max-image-mb` is expressed in MiB while `VISION_MAX_IMAGE_BYTES` is in
 bytes; both set the same size limit.
 
+### Automatic preprocessing
+
+Image mode automatically prepares the screenshot before transcription. The
+stage lives in `internal/preprocess` and is independent of the vision client:
+
+1. **Detect** the source-code region: dark text strokes are separated from
+   solid UI chrome (title bars, tab bars, terminal pane) with an Otsu
+   threshold and a thin-run mask; the editor gutter divider marks the left
+   edge (skipping a file-tree sidebar), and candidate vertical bands are
+   scored on height, line count, spacing regularity and left alignment.
+2. **Crop** tightly with a configurable padding margin, clamped to the image
+   bounds so characters are never clipped.
+3. **Upscale** (nearest-neighbour, crisp for code) so the code text occupies
+   more of the vision model's input.
+
+This is a cheap, deterministic computer-vision stage — not the model. If no
+credible region is found (or the image is too small), the tool logs a
+diagnostic and **falls back to the original image**, so preprocessing is an
+optimisation, never a failure point.
+
+The preprocessing flags (CLI-only, no environment variables):
+
+| CLI flag | Default | Meaning |
+| --- | --- | --- |
+| `--no-crop` | off | send the original image unchanged |
+| `--scale` | `2` | integer upscale factor, `1..4` (`1` = none) |
+| `--pad` | `16` | padding pixels around the detected region |
+| `--preprocess` | `none` | pixel enhancement: `none`, `gray`, `contrast`, `sharpen`, `threshold` |
+| `--debug-crop` | *(unset)* | write the prepared image to a file for inspection |
+
+The crop coordinates, padding, scale and output dimensions are logged to
+stderr (e.g. `crop: x=331..734 y=39..651 (404x613) +16px x2 => 872x1290 png`),
+and `--debug-crop` saves the exact bytes that were sent to the model so the
+detection can be checked visually.
+
+The A/B/C/D comparison used during evaluation is expressed with flags:
+
+* A — original full screenshot: `--no-crop`
+* B — crop, no upscale: `--scale 1`
+* C — crop + 2× upscale (default): *(no flags)*
+* D — crop + 4× upscale: `--scale 4`
+
 ### Failure modes
 
 * missing/unreadable/unsupported image (PNG and JPEG are supported)
@@ -136,9 +185,12 @@ output can be saved with `--raw-out`.
 > **Accuracy caveat (measured).** On this project's real screenshots,
 > MiniCPM-V 4.6 Q4_K_M frequently drops or mangles the `#` in `#property`
 > (e.g. `rproperty`) and hallucinates UI chrome, so transcription fidelity is
-> poor for this task. See `chatgpt look at ONLY/09_MODEL_ACCURACY.md` for the
-> full assessment — the pipeline is proven, but the model's OCR quality is the
-> limiting factor.
+> poor for this task. The automatic crop-and-upscale stage (this phase)
+> **materially improves `#property`** — image 1 went from `rproperty`/0 records
+> to all three `#property` lines correct — but it does **not** fix `#include`
+> path punctuation (`Trade/Trade.mqh` is still read with the `/` missing) or the
+> model's run-to-run non-determinism. See `chatgpt look at ONLY/09_MODEL_ACCURACY.md`
+> and `chatgpt look at ONLY/11_AUTOMATIC_PREPROCESSING.md`.
 
 ## Testing
 

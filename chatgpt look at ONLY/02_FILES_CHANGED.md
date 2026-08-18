@@ -64,3 +64,39 @@
 | `05_MODEL_INTEGRATION.md` | corrected model facts, filenames, `--reasoning off` |
 | `06_KNOWN_LIMITATIONS.md` | `--reasoning off`, escaped-newline, Windows 0600 caveat |
 | `07_RAW_AI_OUTPUT.md` | appended this session's command output |
+
+## Phase 3 (automatic source-region preprocessing) — this session
+
+### Created (production)
+
+| File | Why | What |
+| --- | --- | --- |
+| `internal/preprocess/types.go` | Config, enhance modes, region/meta types | `Config`, `Mode`, `Region`, `Meta`, `DefaultConfig` |
+| `internal/preprocess/detect.go` | Scoring-based code-region detection | Otsu → thin-run mask → gutter divider → candidate bands → scored regions |
+| `internal/preprocess/transform.go` | Crop / upscale / enhance / codec | `Decode`, `EncodePNG`, `Crop`, `Scale` (nearest), `Enhance` |
+| `internal/preprocess/process.go` | Pipeline + fallback | `Process(img, cfg)` with fallback marker |
+
+### Created (tests)
+
+| File | Why |
+| --- | --- |
+| `internal/preprocess/preprocess_test.go` | detection, crop, scale, enhance, process, config (92.7% coverage) |
+| `cmd/extract/preprocess_test.go` | CLI flags: auto-crop, `--no-crop`, fallback, `--debug-crop`, invalid flags |
+
+### Modified
+
+| File | Why |
+| --- | --- |
+| `cmd/extract/main.go` | add preprocessing flags + `prepare()` fallback wiring |
+| `README.md` | "Automatic preprocessing" section, flags table, layout, caveat |
+
+### Created (this transparency folder)
+
+| File | Kind |
+| --- | --- |
+| `chatgpt look at ONLY/11_AUTOMATIC_PREPROCESSING.md` | documentation (architecture, detection, real results) |
+| `chatgpt look at ONLY/end_to_end_crop/` | cropped-image run evidence |
+
+### Untouched
+
+- `internal/extract`, `internal/vision` (no logic changes) — the parser and model client are unchanged.

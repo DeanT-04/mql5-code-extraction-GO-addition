@@ -28,11 +28,14 @@ func Transcribe(ctx context.Context, t Transcriber, image []byte, mimeType strin
 }
 
 // Clean converts a raw model response into MQL5 source text. It strips
-// Markdown fences and any non-code wrapper the model may have added despite
-// the prompt, and reports whether [UNCLEAR] markers remain. It never edits the
-// code itself — only the surrounding decoration is removed.
+// Markdown fences, any non-code wrapper the model may have added despite the
+// prompt, and leading editor line numbers, and reports whether [UNCLEAR]
+// markers remain. It never edits the code itself — only the surrounding
+// decoration is removed.
 func Clean(raw string) (text string, unclear bool, warnings []string) {
 	text, warnings = stripWrapper(raw)
+	text, w := stripLineNumbers(text)
+	warnings = append(warnings, w...)
 	unclear = strings.Contains(strings.ToUpper(text), strings.ToUpper(unclearMarker))
 	return text, unclear, warnings
 }
@@ -86,4 +89,44 @@ func stripWrapper(raw string) (string, []string) {
 // language tag such as ```mql5 or ```text).
 func isFence(line string) bool {
 	return strings.HasPrefix(strings.TrimSpace(line), "```")
+}
+
+// stripLineNumbers removes a leading source line number the model may prepend
+// when it transcribes an editor gutter. A leading run of decimal digits is
+// stripped when it is followed by whitespace, or is glued directly onto a
+// directive (`#`) or comment (`//`) — the shapes the model actually emits
+// (e.g. "6 #property ...", "12#include ...", "5 //+..."). Anything else — a
+// bare number, a float literal, an identifier — is left untouched.
+func stripLineNumbers(text string) (string, []string) {
+	lines := strings.Split(text, "\n")
+	changed := false
+	for i, ln := range lines {
+		trimmed := strings.TrimLeft(ln, " \t")
+		j := 0
+		for j < len(trimmed) && trimmed[j] >= '0' && trimmed[j] <= '9' {
+			j++
+		}
+		if j == 0 || j >= len(trimmed) {
+			continue
+		}
+
+		rest := ""
+		switch c := trimmed[j]; {
+		case c == ' ' || c == '\t':
+			rest = strings.TrimLeft(trimmed[j:], " \t")
+		case c == '#':
+			rest = trimmed[j:]
+		case c == '/' && j+1 < len(trimmed) && trimmed[j+1] == '/':
+			rest = trimmed[j:]
+		}
+		if rest == "" {
+			continue
+		}
+		lines[i] = rest
+		changed = true
+	}
+	if !changed {
+		return text, nil
+	}
+	return strings.Join(lines, "\n"), []string{"stripped line numbers from the response"}
 }

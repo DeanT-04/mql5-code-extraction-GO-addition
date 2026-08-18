@@ -20,6 +20,7 @@ import (
 	"os"
 
 	"github.com/DeanT-04/mql5-code-extraction-GO-addition/internal/extract"
+	"github.com/DeanT-04/mql5-code-extraction-GO-addition/internal/preprocess"
 	"github.com/DeanT-04/mql5-code-extraction-GO-addition/internal/vision"
 )
 
@@ -54,6 +55,11 @@ func runApp(args []string, stdout, stderr io.Writer, newClient func(vision.Confi
 		timeout   = fs.Duration("timeout", 0, "vision request timeout (default $VISION_TIMEOUT)")
 		maxImgMB  = fs.Int64("max-image-mb", 0, "maximum image size in MiB (default $VISION_MAX_IMAGE_BYTES)")
 		rawOut    = fs.String("raw-out", "", "write the raw model response to `file` (optional, for debugging)")
+		noCrop    = fs.Bool("no-crop", false, "send the original image unchanged (disable auto source-region cropping)")
+		scale     = fs.Int("scale", 0, "upscale factor after cropping, 1..4 (default 2)")
+		pad       = fs.Int("pad", -1, "padding in pixels around the detected region (default 16)")
+		ppMode    = fs.String("preprocess", "", "pixel enhancement: none|gray|contrast|sharpen|threshold (default none)")
+		debugCrop = fs.String("debug-crop", "", "write the prepared (cropped/upscaled) image to `file` for inspection")
 	)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintln(stderr, "Usage:")
@@ -97,7 +103,11 @@ func runApp(args []string, stdout, stderr io.Writer, newClient func(vision.Confi
 			_, _ = fmt.Fprintln(stderr, "extract: --image and a positional file argument are mutually exclusive")
 			return 2
 		}
-		return runImage(*imagePath, cfg, newClient(cfg), *rawOut, stdout, stderr)
+		pcfg, ok := preprocessConfig(*noCrop, *scale, *pad, *ppMode, stderr)
+		if !ok {
+			return 2
+		}
+		return runImage(*imagePath, cfg, pcfg, *debugCrop, newClient(cfg), *rawOut, stdout, stderr)
 	}
 
 	if fs.NArg() != 1 {
@@ -117,9 +127,51 @@ func runSource(path string, stdout, stderr io.Writer) int {
 	return emit(src, stdout, stderr)
 }
 
-// runImage handles image mode: validate the image, transcribe it, preserve the
-// raw response, then hand the cleaned text to the same deterministic parser.
-func runImage(path string, cfg vision.Config, t vision.Transcriber, rawOut string, stdout, stderr io.Writer) int {
+// preprocessConfig builds the preprocessing Config from CLI flags, reporting
+// usage errors on stderr for invalid values. ok is false when the flags are
+// unusable and the caller should exit with a usage error.
+func preprocessConfig(noCrop bool, scale, pad int, mode string, stderr io.Writer) (preprocess.Config, bool) {
+	pcfg := preprocess.DefaultConfig()
+	if noCrop {
+		pcfg.Enabled = false
+		// Upscaling the whole screenshot is discouraged, so --no-crop alone
+		// is a true no-op; an explicit --scale still enlarges the full image.
+		if scale == 0 {
+			pcfg.Scale = 1
+		}
+	}
+	if scale < 0 {
+		_, _ = fmt.Fprintln(stderr, "extract: --scale must not be negative")
+		return pcfg, false
+	}
+	if scale > preprocess.MaxScale {
+		_, _ = fmt.Fprintf(stderr, "extract: --scale must be between 1 and %d\n", preprocess.MaxScale)
+		return pcfg, false
+	}
+	if scale > 0 {
+		pcfg.Scale = scale
+	}
+	if pad >= 0 {
+		pcfg.Padding = pad
+	}
+	if mode != "" {
+		pcfg.Enhance = preprocess.Mode(mode)
+		switch pcfg.Enhance {
+		case preprocess.ModeNone, preprocess.ModeGrayscale, preprocess.ModeContrast,
+			preprocess.ModeSharpen, preprocess.ModeThreshold:
+			// valid
+		default:
+			_, _ = fmt.Fprintln(stderr, "extract: --preprocess must be none, gray, contrast, sharpen, or threshold")
+			return pcfg, false
+		}
+	}
+	return pcfg, true
+}
+
+// runImage handles image mode: validate the image, optionally auto-crop and
+// prepare it, transcribe it, preserve the raw response, then hand the cleaned
+// text to the same deterministic parser.
+func runImage(path string, cfg vision.Config, pcfg preprocess.Config, debugCrop string, t vision.Transcriber, rawOut string, stdout, stderr io.Writer) int {
 	img, err := vision.Read(path, cfg.MaxImageBytes)
 	if err != nil {
 		return writeError(stderr, err)
@@ -128,7 +180,14 @@ func runImage(path string, cfg vision.Config, t vision.Transcriber, rawOut strin
 	// data channel on stdout stays clean and quality is never silently changed.
 	_, _ = fmt.Fprintf(stderr, "image: %s %dx%d, %d bytes\n", img.Format, img.Width, img.Height, len(img.Data))
 
-	res, err := vision.Transcribe(context.Background(), t, img.Data, img.MIMEType)
+	// Prepare the image. On any preprocessing problem the original bytes are
+	// kept, so the stage is an optimisation rather than a failure point.
+	imageBytes, mime := img.Data, img.MIMEType
+	if !pcfg.Noop() {
+		imageBytes, mime = prepare(img.Data, img.MIMEType, pcfg, debugCrop, stderr)
+	}
+
+	res, err := vision.Transcribe(context.Background(), t, imageBytes, mime)
 	if err != nil {
 		return writeError(stderr, err)
 	}
@@ -147,6 +206,46 @@ func runImage(path string, cfg vision.Config, t vision.Transcriber, rawOut strin
 	}
 
 	return emit([]byte(res.Text), stdout, stderr)
+}
+
+// prepare decodes the original image, runs the preprocessing pipeline, and
+// re-encodes the result as PNG. On any failure it returns the original bytes
+// and MIME type unchanged and logs a diagnostic, so preprocessing never breaks
+// extraction.
+func prepare(data []byte, origMime string, pcfg preprocess.Config, debugCrop string, stderr io.Writer) ([]byte, string) {
+	fallback := func(reason string) ([]byte, string) {
+		_, _ = fmt.Fprintf(stderr, "crop: %s; using original image\n", reason)
+		return data, origMime
+	}
+
+	decoded, err := preprocess.Decode(data)
+	if err != nil {
+		return fallback(err.Error())
+	}
+
+	proc, meta, err := preprocess.Process(decoded, pcfg)
+	if err != nil {
+		return fallback(err.Error())
+	}
+	if meta.Fallback {
+		return fallback(meta.Reason)
+	}
+
+	out, err := preprocess.EncodePNG(proc)
+	if err != nil {
+		return fallback(err.Error())
+	}
+
+	r := meta.Region
+	_, _ = fmt.Fprintf(stderr, "crop: x=%d..%d y=%d..%d (%dx%d) +%dpx x%d => %dx%d png\n",
+		r.MinX, r.MaxX, r.MinY, r.MaxY, r.Width(), r.Height(), meta.Padding, meta.Scale, meta.Width, meta.Height)
+
+	if debugCrop != "" {
+		if err := os.WriteFile(debugCrop, out, 0o600); err != nil {
+			_, _ = fmt.Fprintf(stderr, "extract: warning: write debug crop: %v\n", err)
+		}
+	}
+	return out, "image/png"
 }
 
 // emit parses MQL5 source text and prints every #property and #include
