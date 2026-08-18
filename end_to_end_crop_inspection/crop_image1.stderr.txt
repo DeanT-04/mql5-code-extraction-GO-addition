@@ -1,0 +1,3 @@
+image: png 1918x1078, 635520 bytes
+crop: x=331..1204 y=42..448 (874x407) +16px x2 => 1812x878 png
+extract: vision: request failed (is llama-server running at http://127.0.0.1:1?): Post "http://127.0.0.1:1/v1/chat/completions": dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it.
