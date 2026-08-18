@@ -1,0 +1,7 @@
+image=image 4.png
+scale=2
+preprocess=none
+run=1
+exit=0
+elapsed_seconds=37
+prompt=literal

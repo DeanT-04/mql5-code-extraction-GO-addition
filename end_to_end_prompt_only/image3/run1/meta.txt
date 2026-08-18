@@ -1,0 +1,7 @@
+image=image 3.png
+scale=2
+preprocess=none
+run=1
+exit=0
+elapsed_seconds=36
+prompt=literal
