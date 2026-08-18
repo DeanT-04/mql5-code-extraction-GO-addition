@@ -1,0 +1,2 @@
+image: png 1918x1078, 635520 bytes
+extract: warning: transcription contains [UNCLEAR] markers; results may be incomplete

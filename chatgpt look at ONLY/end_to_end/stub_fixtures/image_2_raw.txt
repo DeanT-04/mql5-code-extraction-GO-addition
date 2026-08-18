@@ -1,0 +1,8 @@
+```mql5
+#property indicator_chart_window
+#property indicator_buffers 2
+#include "Helpers.mqh"
+#include <Arrays/ArrayInt.mqh>
+
+int OnInit() { return(INIT_SUCCEEDED); }
+```

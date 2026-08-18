@@ -19,7 +19,7 @@ import (
 // Defaults for Config when no environment or flag overrides are present.
 const (
 	DefaultBaseURL      = "http://127.0.0.1:8080"
-	DefaultModel        = "minicpm-v-4.6"
+	DefaultModel        = "MiniCPM-V-4.6"
 	DefaultTimeout      = 5 * time.Minute
 	defaultMaxImageByte = 20 << 20 // 20 MiB
 )
@@ -31,7 +31,9 @@ type Config struct {
 	// BaseURL is the llama-server base URL (no trailing path). The client
 	// appends the OpenAI-compatible /v1/chat/completions endpoint.
 	BaseURL string
-	// Model is the model name sent in the API request.
+	// Model is the model name sent in the API request. llama-server serves a
+	// single loaded model and ignores this field (it is informational, and is
+	// echoed back in the response), so it need not match the GGUF filename.
 	Model string
 	// Timeout bounds the whole HTTP round trip. A zero value disables the
 	// client-side deadline (the caller's context still applies).

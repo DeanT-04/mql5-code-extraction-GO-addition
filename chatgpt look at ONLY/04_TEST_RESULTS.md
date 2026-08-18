@@ -100,9 +100,15 @@ Result: **PASS** — no change to `go.mod`/`go.sum` (no new dependencies).
 
 ## End-to-end against a real model
 
-Result: **NOT TESTED** — no `llama-server`/MiniCPM-V 4.6 is installed on this
-machine, so the full image → model → parser path was exercised only with a
-mocked transcription (see `cmd/extract/image_test.go`).
+Result: **EXECUTED** (this phase) — llama.cpp b10144 (Vulkan build, CPU) +
+MiniCPM-V 4.6 Q4_K_M on all four repository images. The pipeline works
+(real image → llama-server → MiniCPM-V 4.6 → Go client → parser), but
+transcription accuracy is poor. Full results: `08_END_TO_END_TEST.md`;
+accuracy: `09_MODEL_ACCURACY.md`; memory: `10_MEMORY_TEST.md`.
+
+Earlier (previous phase): **NOT TESTED** — no `llama-server`/MiniCPM-V 4.6 was
+installed, so the image → model → parser path was exercised only with a mocked
+transcription (see `cmd/extract/image_test.go`).
 
 ## Post-review hardening (all re-validated green)
 

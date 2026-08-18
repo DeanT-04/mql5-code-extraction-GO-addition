@@ -1,0 +1,13 @@
+#property copyright "ExampleStub"
+#property indicator_chart_window
+#property indicator_buffers 1
+#property version "1.00"
+#include <Trade/Trade.mqh>
+
+input int Period = 14;
+
+void OnStart()
+{
+    Print("Hello");
+    int x = [UNCLEAR];
+}

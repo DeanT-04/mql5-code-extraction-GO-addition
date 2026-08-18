@@ -48,10 +48,18 @@ helpers; the original `.mq5` behaviour and output format are unchanged.
 
 - Compiles, vets, lints (golangci-lint 0 issues), and passes `go test -cover`.
 - `-race` could not be run: `CGO_ENABLED=0` on this machine (see test results).
+- Default model id is now `MiniCPM-V-4.6` (was lowercase); the field is
+  informational (llama-server ignores it).
+- **Real end-to-end test executed** (llama.cpp b10144 + MiniCPM-V 4.6 Q4_K_M,
+  CPU, all four repository images): the pipeline works, but transcription
+  accuracy is poor (`#property` → `rproperty`, hallucinated UI). See
+  `08_END_TO_END_TEST.md` and `09_MODEL_ACCURACY.md`.
 
 ## Remaining work
 
-- Verify against a real `llama-server` + MiniCPM-V 4.6 (NOT TESTED here).
+- Improve transcription accuracy (not attempted here — see
+  `09_MODEL_ACCURACY.md` §"Recommendation"): re-test at Q8_0/F16, on IDE-only
+  higher-DPI crops, or with a different model.
 - Optional: expose `max_tokens`/context-size tuning if the server truncates
   long files.
 - Optional: multi-image or batch extraction.

@@ -1,0 +1,47 @@
+www.youtube.com - to exit full screen, press Esc
+
+wakawa by McRapFree*5
+
+copyright "Mr CapFree"
+property link "https://www.McCapFree.com"
+#property version "1.00"
+#property description "Waka Waka EA"
+#include "Trade\Trade.mh"
+
+CTrade Trade;
+CPositionInfo posInfo;
+CorderInfo ordInfo;
+
+enum Lot sizingNum { LowRiskPreset = 5, MidRiskPreset = 4, HighRiskPreset = 3, ExtremeRiskPreset = 7, LotsEquity = 2, Balance = 1, LotsDepositload = 6, FixedLots = 0 };
+
+menu Lot sizingNum {
+    //Low RiskPreset = 5
+    //Mid Risk Set 4
+    //High RiskPreset = 3
+    //Extreme RiskPreset = 7,
+    LotsEquity = 2,
+    LotsBalance = 1,
+    LotsDepositload = 6,
+    FixedLots = 0
+};
+
+31 InonInit() {
+
+}
+
+Time
+2026.03.23 00:35:23:33
+Git
+2026.03.23 00:35:42:32
+Git
+2026.03.23 00:39:23.839
+Git
+
+Message
+MQL5 Algo Forge activated
+1 personal projects found
+251 public projects found
+
+Code base
+Public Projects
+Journal

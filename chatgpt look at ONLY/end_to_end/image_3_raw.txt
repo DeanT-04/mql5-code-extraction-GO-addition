@@ -1,0 +1,42 @@
+```mql5
+Wakawa by McRapFineq.m5 {
+    Lotsizingum
+    LowRiskSet = 5,
+    MidRiskSet = 4,
+    HighRiskSet = 3,
+    ExtremeRiskSet = 7,
+    LotsEquity = 2,
+    Balance = 1,
+    DepositLoad = 6,
+    FixedLots = 0
+
+    enum AllowBuySellnum {
+        AllowSell = 2,
+        AllowBuy = 1,
+        AllowSell = 0
+    }
+
+    enum eMaxDrawdownAction {
+        IgnoreNewUntilRestart = 3,
+        IgnoreNewSignals = 2,
+        CloseStopTradingUntilRestart = 1,
+        CloseStopTradingFor24h = 0
+    }
+
+    enum eDrawdownCalculation {
+        ThisStrategy = 1,
+        TheAccount = 0
+    }
+
+    eMaxDrawdownAction {
+        IgnoreNewUntilRestart = 3,
+        IgnoreNewSignals = 2,
+        CloseStopTradingUntilRestart = 1,
+        CloseStopTradingFor24h = 0
+    }
+
+    eDrawdownCalculation {
+        ThisStrategy = 1,
+        TheAccount = 0
+    }
+```

@@ -71,19 +71,34 @@ extraction is still performed by the deterministic Go parser in
 Image mode requires an external, locally-running vision server. The tool does
 **not** download or install models, and it never will.
 
-* Runtime: [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`
-* Model: [MiniCPM-V 4.6](https://huggingface.co/openbmb/MiniCPM-V-4_6) in a
-  suitable GGUF quantization (with its `mmproj` multimodal projector)
-* Endpoint: the OpenAI-compatible `/v1/chat/completions` route (used by default)
+* Runtime: [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`,
+  release `b9049` or newer (MiniCPM-V 4.6 support landed in PR #22529).
+* Model: [MiniCPM-V 4.6](https://huggingface.co/openbmb/MiniCPM-V-4.6) — a
+  ~1 B-parameter model (SigLIP2-400M vision encoder + Qwen3.5-0.8B LLM), not a
+  large model. The Q4_K_M GGUF is ~529 MB plus the ~1.11 GB vision projector.
+  Measured on this project's real test: ~1.9 GB peak working set
+  (~3.1 GB committed) — see `chatgpt look at ONLY/10_MEMORY_TEST.md`.
+* Files: download the language-model GGUF **and** the vision projector from
+  [`openbmb/MiniCPM-V-4.6-gguf`](https://huggingface.co/openbmb/MiniCPM-V-4.6-gguf):
+  - `MiniCPM-V-4_6-Q4_K_M.gguf` (529 MB)
+  - `mmproj-model-f16.gguf` (vision projector, 1.11 GB; required)
+* Endpoint: the OpenAI-compatible `/v1/chat/completions` route (used by default).
 
-A typical start (run before extracting from images):
+Start the server (run before extracting from images). **`--reasoning off` is
+required** — the Instruct checkpoint's chat template enables "thinking" by
+default in recent llama.cpp builds and produces broken output without it:
 
 ```bash
 llama-server \
-  -m minicpm-v-4.6-Q4_K_M.gguf \
-  --mmproj mmproj-minicpm-v-4.6-f16.gguf \
+  -m MiniCPM-V-4_6-Q4_K_M.gguf \
+  --mmproj mmproj-model-f16.gguf \
+  --reasoning off \
   --host 127.0.0.1 --port 8080
 ```
+
+The `--model` value the Go program sends is informational: `llama-server`
+serves the single loaded model and ignores the `model` field, so the default
+`MiniCPM-V-4.6` need not match the GGUF filename.
 
 ### Configuration
 
@@ -93,7 +108,7 @@ Defaults are sensible; override with environment variables or CLI flags
 | Environment variable | CLI flag | Default |
 | --- | --- | --- |
 | `VISION_BASE_URL` | `--base-url` | `http://127.0.0.1:8080` |
-| `VISION_MODEL` | `--model` | `minicpm-v-4.6` |
+| `VISION_MODEL` | `--model` | `MiniCPM-V-4.6` |
 | `VISION_TIMEOUT` | `--timeout` | `5m` |
 | `VISION_MAX_IMAGE_BYTES` | `--max-image-mb` | `20971520` (20 MiB) |
 
@@ -117,6 +132,13 @@ bytes; both set the same size limit.
 Each of these fails explicitly on stderr with a non-zero exit code rather than
 producing a quietly empty result. On a successful transcription, the raw model
 output can be saved with `--raw-out`.
+
+> **Accuracy caveat (measured).** On this project's real screenshots,
+> MiniCPM-V 4.6 Q4_K_M frequently drops or mangles the `#` in `#property`
+> (e.g. `rproperty`) and hallucinates UI chrome, so transcription fidelity is
+> poor for this task. See `chatgpt look at ONLY/09_MODEL_ACCURACY.md` for the
+> full assessment — the pipeline is proven, but the model's OCR quality is the
+> limiting factor.
 
 ## Testing
 

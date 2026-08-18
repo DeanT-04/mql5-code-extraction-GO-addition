@@ -1,0 +1,3 @@
+property	version	"1.00"
+property	description	"Waka Waka EA"
+include	local	Trade\Trade.mh

@@ -1,0 +1,2 @@
+image: png 1918x1075, 749169 bytes
+extract: warning: stripped Markdown fences from the response

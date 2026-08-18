@@ -1,0 +1,4 @@
+property	strict	
+property	script_show_inputs	
+include	system	Files/FileTxt.mqh
+include	local	LocalUtil.mqh

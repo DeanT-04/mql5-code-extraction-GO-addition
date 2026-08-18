@@ -37,3 +37,30 @@
 
 - `internal/extract/extract.go` and `internal/extract/extract_test.go` — no changes.
 - `bash/`, `.golangci.yml`, `.gitattributes`, `.gitignore`, `go.mod`, `go.sum` — no changes (no new dependencies, so `go.mod` is unchanged).
+
+## Phase 2 (real-images + integration verification) — this session
+
+### Modified (production)
+
+| File | Why | What |
+| --- | --- | --- |
+| `internal/vision/types.go` | Align default with the official model id; document the model field | `DefaultModel` `minicpm-v-4.6` → `MiniCPM-V-4.6`; comment clarifies llama-server ignores it |
+| `README.md` | Correct the verified server command | Real GGUF/mmproj filenames, `--reasoning off`, llama.cpp `b9049+`, 1B-param/529 MB facts |
+
+### Created (this transparency folder)
+
+| File | Kind |
+| --- | --- |
+| `chatgpt look at ONLY/08_END_TO_END_TEST.md` | documentation (image inventory, REAL per-image results, memory, conclusion) |
+| `chatgpt look at ONLY/09_MODEL_ACCURACY.md` | documentation (measured accuracy: poor; GROUND TRUTH UNAVAILABLE) |
+| `chatgpt look at ONLY/10_MEMORY_TEST.md` | documentation (MEASURED: ~1.9 GB peak WS / ~3.06 GB private) |
+| `chatgpt look at ONLY/end_to_end/` | test evidence (REAL `image_N_raw/parsed/stderr.txt` + `stub_fixtures/`) |
+
+### Modified (this transparency folder)
+
+| File | Why |
+| --- | --- |
+| `00_IMPLEMENTATION_SUMMARY.md` | status + remaining work |
+| `05_MODEL_INTEGRATION.md` | corrected model facts, filenames, `--reasoning off` |
+| `06_KNOWN_LIMITATIONS.md` | `--reasoning off`, escaped-newline, Windows 0600 caveat |
+| `07_RAW_AI_OUTPUT.md` | appended this session's command output |

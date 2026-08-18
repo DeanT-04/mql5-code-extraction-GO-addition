@@ -1,0 +1,30 @@
+Wakwa Waka by MrCapFree.m5
+
+1/ +/- Waka Waka by MrCapFree.m5
+2/ +/-
+3/ +/-
+4/ +/-
+5/ +/-
+6 rproperty copyright "Mr CapFree"
+7 rproperty link "https://www.MrCapFree.com"
+8 rproperty version "1.00"
+
+Int Init(){
+    return(INIT_SUCCEED);
+}
+
+void Init(const int reason) {
+}
+
+void OnTick(){
+}
+
+MQL5
+
+Time 2026.03.23 05:25:33.23
+Git 2026.03.23 05:28.432
+Git 2026.03.23 05:29.839
+
+Message MQL5 Algo Forge activated
+1 personal projects found
+251 public projects found

@@ -1,0 +1,29 @@
+```mql5
+string  SymbolName;
+datetime  LastMainUpdate;
+datetime  LastOPTUpdate;
+int    UpdateCounter;
+bool    CanBell;
+datetime  CurrentBarTime;
+datetime  PreviousBarTime;
+double  ClosePrice;
+bool    Gridopped;
+double  OPTTriggered;
+double  SmartDistanceMultiplier;
+double  BBWidth;
+int    CurrentBarIndex;
+int    PatterValue;
+double  PatternPrice;
+bool    PatternSearchActive;
+bool    TradingTodayAllowed;
+int    PreviousTradingAllowed;
+double  LastDayOfWeek;
+double  MaxGridMultiplier;
+double  LastSellAVPrice;
+double  LastBuyP;
+double  LastSellIP;
+datetime  LastBuyTime;
+datetime  LastSellGridTime;
+datetime  LastSellGridTime;
+};
+```

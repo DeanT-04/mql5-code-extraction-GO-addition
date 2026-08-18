@@ -1,0 +1,4 @@
+property	indicator_separate_window	
+property	indicator_minimum	0
+property	indicator_maximum	100
+include	system	Math/Stat/Math.mqh
