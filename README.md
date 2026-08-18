@@ -7,6 +7,7 @@ Minimal, secure, dependency-free Go tool that extracts `#property` and `#include
 ```bash
 ./bash/setup.sh        # once: install golangci-lint + goimports (optional but recommended)
 ./bash/dev.sh          # full dev loop: format + vet + lint + race tests + build
+./bash/git-push.sh     # stage → checks → commit → push (auto message; use -m "msg" for your own)
 go run ./cmd/extract path/to/indicator.mq5
 ```
 
@@ -28,7 +29,7 @@ include	local	MyHeader.mqh
 
 ```
 .
-├── bash/                  # dev scripts (dev.sh = pipeline, setup.sh = toolchain)
+├── bash/                  # dev scripts (dev.sh = checks, git-push.sh = git pipeline, setup.sh = toolchain)
 ├── cmd/
 │   └── extract/           # CLI entry point (flags, exit codes, stdout/stderr)
 ├── internal/
