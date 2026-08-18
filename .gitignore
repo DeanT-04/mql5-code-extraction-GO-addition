@@ -37,3 +37,6 @@ Thumbs.db
 
 # --- Logs ---
 *.log
+
+# --- Reasonix internal task tracking ---
+.reasonix/
