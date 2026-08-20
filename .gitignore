@@ -38,5 +38,8 @@ Thumbs.db
 # --- Logs ---
 *.log
 
+# --- Local video datasets (Experiment 05) ---
+datasets/
+
 # --- Reasonix internal task tracking ---
 .reasonix/
