@@ -40,3 +40,6 @@ Thumbs.db
 
 # --- Reasonix internal task tracking ---
 .reasonix/
+
+# --- Downloaded datasets (never commit videos) ---
+datasets/
