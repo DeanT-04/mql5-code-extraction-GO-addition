@@ -93,10 +93,13 @@ func isFence(line string) bool {
 
 // stripLineNumbers removes a leading source line number the model may prepend
 // when it transcribes an editor gutter. A leading run of decimal digits is
-// stripped when it is followed by whitespace, or is glued directly onto a
-// directive (`#`) or comment (`//`) — the shapes the model actually emits
-// (e.g. "6 #property ...", "12#include ...", "5 //+..."). Anything else — a
-// bare number, a float literal, an identifier — is left untouched.
+// stripped when it is followed by whitespace, by an optional period (the gutter
+// shape "6. #property ..."), or is glued directly onto a directive (`#`) or
+// comment (`//`) — the shapes the model actually emits (e.g. "6 #property ...",
+// "6. #property ...", "12#include ...", "5 //+..."). A period is only treated
+// as part of the gutter prefix when it is not part of a numeric literal, so
+// "3.14", "1.5f" and "10.0" are preserved verbatim. Anything else — a bare
+// number, a float literal, an identifier — is left untouched.
 func stripLineNumbers(text string) (string, []string) {
 	lines := strings.Split(text, "\n")
 	changed := false
@@ -108,6 +111,18 @@ func stripLineNumbers(text string) (string, []string) {
 		}
 		if j == 0 || j >= len(trimmed) {
 			continue
+		}
+
+		// Consume a period directly after the digit run ("6. #property"),
+		// but only when it is the gutter separator rather than part of a
+		// numeric literal: the character after it must not be a digit, and
+		// there must be something after the period ("3.14" and a bare "6."
+		// are both left alone).
+		if trimmed[j] == '.' {
+			if j+1 >= len(trimmed) || (trimmed[j+1] >= '0' && trimmed[j+1] <= '9') {
+				continue
+			}
+			j++
 		}
 
 		rest := ""

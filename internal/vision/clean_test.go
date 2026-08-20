@@ -101,6 +101,49 @@ func TestCleanLeavesBareNumbersAndIdentifiersAlone(t *testing.T) {
 	}
 }
 
+func TestCleanStripsPeriodLineNumbers(t *testing.T) {
+	// The binarized gutter (observed under --preprocess threshold) made the
+	// model emit a period after the line number: "6. #property ...". These
+	// must be stripped exactly like the space-separated and glued forms. A
+	// bare "5." fragment has no content to keep and is left alone (it could
+	// equally be a stray gutter marker or a float literal).
+	const raw = "5.\n6. #property copyright \"Mr CapFree\"\n11. #include <Trade/Trade.mqh>\n12. int OnInit() { return 0; }\n"
+	text, _, warnings := Clean(raw)
+	want := "5.\n#property copyright \"Mr CapFree\"\n#include <Trade/Trade.mqh>\nint OnInit() { return 0; }"
+	if text != want {
+		t.Errorf("Clean text = %q, want %q", text, want)
+	}
+	if !slices.Contains(warnings, "stripped line numbers from the response") {
+		t.Errorf("Clean warnings = %v, want line-number-stripped note", warnings)
+	}
+}
+
+func TestCleanPreservesNumericLiterals(t *testing.T) {
+	// A leading digit run followed by a period that is part of a number must
+	// never be mistaken for a gutter line number.
+	const src = "3.14\n1.5\n10.0\n2.0\n1.5f\n0.5\n"
+	text, _, warnings := Clean(src)
+	if text != "3.14\n1.5\n10.0\n2.0\n1.5f\n0.5" {
+		t.Errorf("Clean text = %q, want numeric literals unchanged", text)
+	}
+	if len(warnings) != 0 {
+		t.Errorf("Clean warnings = %v, want none", warnings)
+	}
+}
+
+func TestCleanPeriodBeforeCommentIsGutter(t *testing.T) {
+	// "1. // comment" is the one genuinely ambiguous shape: it reads either as
+	// the float literal "1." followed by a comment, or as gutter line "1."
+	// before a commented line. It is treated as a gutter number, consistently
+	// with the already-stripped "1 // comment" and the observed "6. #property".
+	// A comment line produces no directive output, so this cannot change what
+	// the parser extracts.
+	text, _, _ := Clean("1. // comment\n")
+	if text != "// comment" {
+		t.Errorf("Clean text = %q, want gutter number stripped", text)
+	}
+}
+
 // fakeTranscriber lets tests drive the vision pipeline without a model server.
 type fakeTranscriber struct {
 	out string
